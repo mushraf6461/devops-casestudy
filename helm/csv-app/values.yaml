@@ -2,7 +2,7 @@
 replicaCount: 1
 
 image:
-  repository: muhammadmusharaf/csv-app
+  repository: mushrafcc/csv-app
   tag: latest
   pullPolicy: IfNotPresent
 

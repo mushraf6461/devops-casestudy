@@ -19,7 +19,7 @@ spec:
       # Nginx then serves them directly — no NFS needed.
       initContainers:
         - name: copy-static
-          image: muhammadmusharaf/csv-app:latest
+          image: mushrafcc/csv-app:latest
           command:
             - sh
             - -c
@@ -31,7 +31,7 @@ spec:
       containers:
         # Flask web application
         - name: app
-          image: muhammadmusharaf/csv-app:latest
+          image: mushrafcc/csv-app:latest
           ports:
             - containerPort: 5000
               name: http-app

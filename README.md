@@ -89,8 +89,8 @@ docker login
 
 ```bash
 cd app
-docker build -t muhammadmusharaf/csv-app:latest .
-docker push muhammadmusharaf/csv-app:latest
+docker build -t mushrafcc/csv-app:latest .
+docker push mushrafcc/csv-app:latest
 ```
 
 ### 2. Deploy with Helm (dev)
