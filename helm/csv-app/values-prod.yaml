@@ -1,0 +1,31 @@
+replicaCount: 3
+
+image:
+  pullPolicy: Always
+
+service:
+  type: LoadBalancer
+
+autoscaling:
+  minReplicas: 3
+  maxReplicas: 10
+
+resources:
+  app:
+    requests:
+      cpu: 200m
+      memory: 256Mi
+    limits:
+      cpu: 1000m
+      memory: 512Mi
+  nginx:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+config:
+  s3Bucket: "spidersilk-csv-store-prod"
+  flaskEnv: "production"

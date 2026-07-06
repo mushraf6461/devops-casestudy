@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOH CSV Processor</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>SOH CSV Processor</h1>
+      <p class="subtitle">Upload a stock-on-hand CSV to parse, preview, and archive to S3</p>
+    </header>
+
+    <section class="card">
+      <h2>Upload CSV</h2>
+      <form id="uploadForm">
+        <div class="file-drop" id="dropZone">
+          <input type="file" id="csvFile" name="csv_file" accept=".csv" required>
+          <label for="csvFile">
+            <span class="icon">&#128196;</span>
+            <span id="fileLabel">Click to choose or drag a .csv file here</span>
+          </label>
+        </div>
+        <button type="submit" id="submitBtn">Process File</button>
+      </form>
+      <div id="uploadStatus" class="status hidden"></div>
+    </section>
+
+    <section class="card hidden" id="resultsSection">
+      <div class="results-header">
+        <h2>Parsed Data</h2>
+        <span id="rowCount" class="badge"></span>
+      </div>
+      <div class="table-wrap">
+        <table id="dataTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Item ID</th>
+              <th>Product Name</th>
+              <th>Price (AED)</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="results-header">
+        <h2>Previously Processed Files</h2>
+        <button id="refreshBtn" class="btn-sm">Refresh</button>
+      </div>
+      <div id="filesList"><p class="muted">Loading...</p></div>
+    </section>
+  </div>
+
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+apiVersion: kops.k8s.io/v1alpha2
+kind: InstanceGroup
+metadata:
+  labels:
+    kops.k8s.io/cluster: casestudy.k8s.local
+  name: nodes-spot
+spec:
+  image: 099720109477/ubuntu/images/hvm-ssd/ubuntu-focal-20.04-amd64-server-20240301
+  machineType: c5.large
+  maxSize: 10
+  minSize: 0
+  role: Node
+  subnets:
+    - us-east-1a
+    - us-east-1b
+    - us-east-1c
+  nodeLabels:
+    kops.k8s.io/instancegroup: nodes-spot
+    node-lifecycle: spot
+  taints:
+    - node-lifecycle=spot:NoSchedule
+  cloudLabels:
+    k8s.io/cluster-autoscaler/enabled: "true"
+    k8s.io/cluster-autoscaler/casestudy.k8s.local: "owned"
+    k8s.io/cluster-autoscaler/node-template/label/node-lifecycle: spot
+    k8s.io/cluster-autoscaler/node-template/taint/node-lifecycle: "spot:NoSchedule"
+  # Spot lifecycle — kops will use EC2 Spot Fleet for this IG
+  instanceMetadata:
+    httpPutResponseHopLimit: 3
+    httpTokens: required
+  additionalUserData:
+    - name: spot-lifecycle.sh
+      type: text/x-shellscript
+      content: |
+        #!/bin/bash
+        # Mark node as spot so workloads can tolerate/avoid as needed
+        kubectl label node $(hostname) node-lifecycle=spot --overwrite || true

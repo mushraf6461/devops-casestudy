@@ -1,0 +1,12 @@
+---
+# Application configuration variables managed by Ansible.
+# Override per environment using -e or group_vars.
+
+app_env:        "production"
+aws_region:     "us-east-1"
+s3_bucket:      "spidersilk-csv-store"
+s3_prefix:      "processed/"
+
+k8s_namespace:  "csv-app"
+helm_release:   "csv-app"
+helm_chart_path: "{{ playbook_dir }}/../helm/csv-app"

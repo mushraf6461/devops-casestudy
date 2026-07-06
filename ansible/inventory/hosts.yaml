@@ -1,0 +1,8 @@
+all:
+  children:
+    k8s_controllers:
+      hosts:
+        bastion:
+          ansible_host: "{{ lookup('env', 'BASTION_HOST') }}"
+          ansible_user: ubuntu
+          ansible_ssh_private_key_file: ~/.ssh/casestudy.pem

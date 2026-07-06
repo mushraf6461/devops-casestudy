@@ -1,0 +1,55 @@
+---
+- name: Ensure kubectl and helm are installed
+  package:
+    name: "{{ item }}"
+    state: present
+  loop:
+    - kubectl
+    - helm
+  become: true
+
+- name: Ensure namespace exists
+  kubernetes.core.k8s:
+    api_version: v1
+    kind: Namespace
+    name: "{{ k8s_namespace }}"
+    state: present
+
+- name: Render app environment config to temp file
+  template:
+    src: app-env.j2
+    dest: /tmp/csv-app.env
+    mode: "0600"
+
+- name: Apply app ConfigMap to Kubernetes
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: csv-app-config
+        namespace: "{{ k8s_namespace }}"
+      data:
+        AWS_REGION: "{{ aws_region }}"
+        S3_BUCKET:  "{{ s3_bucket }}"
+        S3_PREFIX:  "{{ s3_prefix }}"
+        FLASK_ENV:  "{{ app_env }}"
+
+- name: Deploy/upgrade Helm release with current config
+  kubernetes.core.helm:
+    name:            "{{ helm_release }}"
+    chart_ref:       "{{ helm_chart_path }}"
+    release_namespace: "{{ k8s_namespace }}"
+    create_namespace: true
+    values:
+      config:
+        awsRegion: "{{ aws_region }}"
+        s3Bucket:  "{{ s3_bucket }}"
+        s3Prefix:  "{{ s3_prefix }}"
+        flaskEnv:  "{{ app_env }}"
+
+- name: Clean up temp env file
+  file:
+    path: /tmp/csv-app.env
+    state: absent

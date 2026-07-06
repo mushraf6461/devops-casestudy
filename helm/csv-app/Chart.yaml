@@ -1,0 +1,6 @@
+apiVersion: v2
+name: csv-app
+description: SOH CSV Processor — Nginx + Flask pod with S3 archiving
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

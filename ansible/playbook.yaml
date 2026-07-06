@@ -1,0 +1,18 @@
+---
+- name: Deploy CSV App configuration
+  hosts: k8s_controllers
+  gather_facts: false
+
+  vars_prompt:
+    - name: target_env
+      prompt: "Environment (dev/staging/prod)"
+      private: false
+      default: dev
+
+  pre_tasks:
+    - name: Load environment-specific vars
+      include_vars: "vars/{{ target_env }}.yaml"
+      ignore_errors: true
+
+  roles:
+    - app-config

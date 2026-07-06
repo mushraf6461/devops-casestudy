@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: csv-app
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: csv-app
+  namespace: csv-app
+  labels:
+    app: csv-app
+spec:
+  type: LoadBalancer        # Use NodePort for Minikube: minikube service csv-app -n csv-app
+  selector:
+    app: csv-app
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80

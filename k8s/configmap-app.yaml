@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: csv-app-config
+  namespace: csv-app
+data:
+  AWS_REGION: "us-east-1"
+  S3_BUCKET:  "spidersilk-csv-store"
+  S3_PREFIX:  "processed/"
+  FLASK_ENV:  "production"

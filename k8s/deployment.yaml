@@ -1,0 +1,94 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: csv-app
+  namespace: csv-app
+  labels:
+    app: csv-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: csv-app
+  template:
+    metadata:
+      labels:
+        app: csv-app
+    spec:
+      # Init container copies static files from app image into the shared emptyDir volume.
+      # Nginx then serves them directly — no NFS needed.
+      initContainers:
+        - name: copy-static
+          image: muhammadmusharaf/csv-app:latest
+          command:
+            - sh
+            - -c
+            - "cp -rv /app/static/. /shared-static/"
+          volumeMounts:
+            - name: shared-static
+              mountPath: /shared-static
+
+      containers:
+        # Flask web application
+        - name: app
+          image: muhammadmusharaf/csv-app:latest
+          ports:
+            - containerPort: 5000
+              name: http-app
+          envFrom:
+            - configMapRef:
+                name: csv-app-config
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+        # Nginx reverse proxy — serves static files from shared volume, proxies rest to app
+        - name: nginx
+          image: nginx:1.25-alpine
+          ports:
+            - containerPort: 80
+              name: http
+          volumeMounts:
+            - name: shared-static
+              mountPath: /usr/share/nginx/html/static
+              readOnly: true
+            - name: nginx-config
+              mountPath: /etc/nginx/conf.d
+              readOnly: true
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          livenessProbe:
+            httpGet:
+              path: /nginx-health
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+      volumes:
+        # emptyDir — shared between init container (writer) and nginx (reader)
+        - name: shared-static
+          emptyDir: {}
+        - name: nginx-config
+          configMap:
+            name: nginx-config

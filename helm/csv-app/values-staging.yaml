@@ -1,0 +1,12 @@
+replicaCount: 2
+
+service:
+  type: LoadBalancer
+
+autoscaling:
+  minReplicas: 2
+  maxReplicas: 8
+
+config:
+  s3Bucket: "spidersilk-csv-store-staging"
+  flaskEnv: "production"
